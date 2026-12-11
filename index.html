@@ -70,6 +70,32 @@ tr{break-inside:avoid}
 .sign .r{text-align:right}
 .ft{margin-top:26px;padding-top:8px;border-top:1px solid #d5dae6;font-size:11px;text-align:center;color:#5d6682;white-space:pre-line}
 .fimg{display:block;width:calc(100% + 88px);max-width:none;margin:26px -44px -36px}
+
+details.acc{padding:0}
+details.acc>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"▾";transition:transform .15s}
+details.acc[open]>summary::after{transform:rotate(180deg)}
+details.acc[open]>summary{border-bottom:1px solid var(--line)}
+.accb{padding:6px 16px 16px}.accb>h2{margin-top:16px}
+.sh{display:flex;gap:6px;align-items:center}
+.sec.col{padding:8px 10px}
+.mob{display:none}
+#bar{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+#bar .btn{flex:1}
+@media screen and (min-width:901px){.wrap{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
+@media screen and (max-width:600px){
+ .item{grid-template-columns:1fr 1fr 1fr 34px 34px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+ .item input:first-child{grid-column:1/-1}
+}
+@media screen and (max-width:900px){
+ .mob{display:inline-block}
+ .app{padding-bottom:110px}
+ #bar{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:12px 12px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+ .app:not(.pv) .wrap{display:none}
+ .app.pv .noprint>.panel:not(#bar){display:none}
+ .app.pv{display:block}
+}
 @page{size:A4;margin:0}
 @media print{
  body{background:#fff}.app{display:block;padding:0}.panel,.noprint{display:none!important}
@@ -110,25 +136,29 @@ tr{break-inside:avoid}
 
  <div class="panel">
   <h2>Contenu</h2>
-  <p class="note">Une section par métier ou par partie du travail. Montant : laissez vide pour calculer Qté × Prix, ou saisissez-le. Sans chiffres, la ligne reste un simple texte.</p>
+  <p class="note">Une rubrique par métier ou par partie du travail (ex. Fabrication, Transport). Touchez ▾ pour replier une rubrique terminée. Montant : laissez vide pour calculer Qté × Prix, ou saisissez-le. Sans chiffres, la ligne reste un simple texte.</p>
   <div id="secs"></div>
-  <button class="btn alt sm" id="addsec" type="button">Ajouter une section</button>
+  <button class="btn alt sm" id="addsec" type="button">Ajouter une rubrique</button>
   <div class="row"><div><label>Total par section</label><select id="sub"><option value="1">Afficher</option><option value="0">Masquer</option></select></div><div><label>Total général</label><select id="gt"><option value="1">Afficher</option><option value="0">Masquer</option></select></div></div>
   <div class="row"><div><label>Remise (%)</label><input id="rem" type="number" min="0" max="100" value="0"></div><div><label>TVA (%)</label><input id="tva" type="number" min="0" value="0"></div></div>
   <label>Conditions</label><textarea id="cond" placeholder="Acompte de 50 % à la commande…"></textarea>
   <div class="row"><div><label>Signature (nom, titre)</label><textarea id="sign" placeholder="Maître menuisier&#10;Esso"></textarea></div><div><label>Zone d’accord du client</label><select id="acc"><option value="1">Oui</option><option value="0">Non</option></select></div></div>
  </div>
 
+ <div class="panel actions" id="acts">
+  <button class="btn alt sm" id="conv" type="button">Convertir en facture</button>
+  <button class="btn alt sm" id="new" type="button">Nouveau document</button>
+  <button class="btn alt sm" id="print" type="button">Imprimer</button>
+ </div>
+
  <div class="panel"><h2>Coller une liste</h2><p class="note">Une ligne par article : désignation ; quantité ; prix (séparés par « ; » ou une tabulation, comme dans Excel). On peut aussi écrire : Coude 25 10 300.</p><select id="psec"></select><textarea id="paste" placeholder="Tuyaux PPR 25 ; 6 ; 2000"></textarea><button class="btn alt sm" id="padd" type="button">Ajouter à la section</button></div>
  <div class="panel"><h2>Mon catalogue d’articles</h2><p class="note">Le bouton ★ d’une ligne l’enregistre ici. Ensuite, tapez le début du nom dans « Désignation » : le prix se remplit seul.</p><div class="row"><input id="cname" placeholder="Article"><input id="cprice" type="number" min="0" placeholder="Prix"></div><button class="btn alt sm" id="cadd" type="button" style="margin-top:6px">Ajouter au catalogue</button><div id="clist"></div><datalist id="cat"></datalist></div>
  <div class="panel"><h2>Mes documents</h2><button class="btn alt sm" id="save" type="button">Enregistrer ce document</button><div id="hist"></div></div>
  <div class="panel"><h2>Sauvegarde</h2><p class="note">Enregistrez un fichier avec vos en-têtes, catalogue et documents, à garder sur WhatsApp ou par e-mail. Rechargez-le sur un autre téléphone pour tout retrouver.</p><div class="actions"><button class="btn alt sm" id="bk" type="button">Sauvegarder</button><label class="btn alt sm" style="margin:0">Restaurer<input id="rs" type="file" accept=".json" hidden></label></div></div>
- <div class="panel actions">
+ <div class="panel actions" id="bar">
+  <button class="btn alt mob" id="pv" type="button">👁 Aperçu</button>
   <button class="btn" id="pdf" type="button">Télécharger le PDF</button>
-  <button class="btn alt" id="print" type="button">Imprimer</button>
-  <button class="btn alt" id="conv" type="button">Convertir en facture</button>
-  <button class="btn alt" id="new" type="button">Nouveau document</button>
-  <span class="note" id="pmsg" style="flex-basis:100%"></span>
+  <span class="note" id="pmsg" style="flex-basis:100%;margin:0"></span>
  </div>
 </div>
 <div class="wrap"><div class="sheet" id="sheet"></div></div>
@@ -136,6 +166,17 @@ tr{break-inside:avoid}
 
 <script>
 var $=function(i){return document.getElementById(i)};
+var ACC={};
+(function(){var root=document.querySelector(".noprint"),ps=[].slice.call(root.children).filter(function(p){return p.classList.contains("panel")&&p.querySelector("h2")});
+ var G=[["Mon en-tête","2. Mon en-tête"],["Contenu","3. Contenu du document"],["Coller","4. Gagner du temps (liste, catalogue)"],["Mon catalogue","4. Gagner du temps (liste, catalogue)"],["Mes documents","5. Mes documents et sauvegarde"],["Sauvegarde","5. Mes documents et sauvegarde"]],cnt={};
+ function gname(p){var t=p.querySelector("h2").textContent,g=null;G.forEach(function(x){if(t.indexOf(x[0])==0)g=x[1]});return g}
+ ps.forEach(function(p){var g=gname(p);if(g)cnt[g]=(cnt[g]||0)+1});
+ ps.forEach(function(p){var g=gname(p);if(!g)return;var d=ACC[g];
+  if(!d){d=document.createElement("details");d.className="panel acc";var sm=document.createElement("summary");sm.textContent=g;d.appendChild(sm);var bd=document.createElement("div");bd.className="accb";d.appendChild(bd);ACC[g]=d;root.insertBefore(d,p)}
+  var h=p.querySelector("h2");if(cnt[g]==1)h.parentNode.removeChild(h);
+  var bd2=d.querySelector(".accb");while(p.firstChild)bd2.appendChild(p.firstChild);root.removeChild(p)});
+ ACC["3. Contenu du document"].open=true})();
+
 function nl(){return{d:"",q:"",p:"",m:""}}
 function ns(){return{t:"",l:[nl()]}}
 var S={type:"DEVIS",ref:"",img:{L:"",R:"",H:"",F:""},secs:[ns()]};
@@ -181,10 +222,13 @@ function render(){
  ($("cond").value?'<div class="cond"><b>Conditions</b>\n'+esc($("cond").value)+'</div>':'')+
  (($("sign").value||(!isF&&$("acc").value=="1"))?'<div class="sign"><div>'+(!isF&&$("acc").value=="1"?'Bon pour accord du client\n(date et signature)':'')+'</div><div class="r">'+esc($("sign").value)+'</div></div>':'')+
  (S.img.F?'<img class="fimg" src="'+S.img.F+'" alt="">':($("pied").value?'<div class="ft">'+esc($("pied").value)+'</div>':''))}
+function secTot(sc){var t=0;sc.l.forEach(function(l){var a=amt(l);if(a!==null)t+=a});return t}
 function renderSecs(){$("secs").innerHTML=S.secs.map(function(s,si){
- return '<div class="sec"><input data-s="'+si+'" data-k="t" placeholder="Titre de la section (ex. Plomberie)" value="'+esc(s.t)+'">'+
- s.l.map(function(l,i){var a='data-s="'+si+'" data-i="'+i+'" ';return '<div class="item"><input '+a+'data-k="d" list="cat" placeholder="Désignation" value="'+esc(l.d)+'"><input '+a+'data-k="q" type="number" min="0" placeholder="Qté" value="'+esc(l.q)+'"><input '+a+'data-k="p" type="number" min="0" placeholder="Prix" value="'+esc(l.p)+'"><input '+a+'data-k="m" type="number" min="0" placeholder="Montant" value="'+esc(l.m)+'"><button type="button" data-st="'+si+'.'+i+'" title="Ajouter au catalogue" aria-label="Ajouter au catalogue">★</button><button type="button" data-dl="'+si+'.'+i+'" aria-label="Supprimer la ligne">×</button></div>'}).join("")+
- '<div class="actions"><button type="button" class="btn alt sm" data-al="'+si+'">Ajouter une ligne</button>'+(S.secs.length>1?'<button type="button" class="btn alt sm" data-ds="'+si+'">Supprimer la section</button>':'')+'</div></div>'}).join("");fillPsec()}
+ var head='<div class="sh"><input data-s="'+si+'" data-k="t" placeholder="Titre de la rubrique (ex. Plomberie)" value="'+esc(s.t)+'"><button type="button" class="btn alt sm" data-tg="'+si+'" aria-label="Replier ou déplier la rubrique">'+(s.c?"▸":"▾")+'</button></div>';
+ if(s.c)return '<div class="sec col">'+head+'<p class="note" data-tg="'+si+'" style="cursor:pointer;margin:6px 0 0">'+s.l.length+' ligne'+(s.l.length>1?"s":"")+' · '+money(secTot(s))+' (toucher pour modifier)</p></div>';
+ return '<div class="sec">'+head+
+ s.l.map(function(l,i){var a='data-s="'+si+'" data-i="'+i+'" ';return '<div class="item"><input '+a+'data-k="d" list="cat" placeholder="Désignation" value="'+esc(l.d)+'"><input '+a+'data-k="q" type="number" min="0" inputmode="decimal" placeholder="Qté" value="'+esc(l.q)+'"><input '+a+'data-k="p" type="number" min="0" inputmode="decimal" placeholder="Prix" value="'+esc(l.p)+'"><input '+a+'data-k="m" type="number" min="0" inputmode="decimal" placeholder="Montant" value="'+esc(l.m)+'"><button type="button" data-st="'+si+'.'+i+'" title="Ajouter au catalogue" aria-label="Ajouter au catalogue">★</button><button type="button" data-dl="'+si+'.'+i+'" aria-label="Supprimer la ligne">×</button></div>'}).join("")+
+ '<div class="actions"><button type="button" class="btn alt sm" data-al="'+si+'">Ajouter une ligne</button>'+(S.secs.length>1?'<button type="button" class="btn alt sm" data-ds="'+si+'">Supprimer la rubrique</button>':'')+'</div></div>'}).join("");fillPsec()}
 function pre(){var p={"DEVIS":"D","PRO-FORMA":"PF","FACTURE":"F"}[S.type],y=new Date().getFullYear();$("num").value=p+"-"+y+"-"+String((+(load("cnt-"+p+y)||0))+1).padStart(3,"0")}
 function saveHead(){var o={img:S.img};HEAD.forEach(function(k){o[k]=$(k).value});store("enteteV2",JSON.stringify(o))}
 function init(){var o={};try{o=JSON.parse(load("enteteV2")||"{}")}catch(e){}
@@ -196,10 +240,18 @@ document.addEventListener("input",function(e){var el=e.target,d=el.dataset;
  if(HEAD.indexOf(el.id)>-1)saveHead();render()});
 document.addEventListener("click",function(e){var d=e.target.dataset;
  if(d.x){S.img[d.x]="";saveHead();render();return}
+ if(d.tg!==undefined){S.secs[d.tg].c=!S.secs[d.tg].c;renderSecs();return}
  if(d.al!==undefined){S.secs[d.al].l.push(nl());renderSecs();render()}
  if(d.ds!==undefined){S.secs.splice(d.ds,1);renderSecs();render()}
  if(d.dl){var p=d.dl.split(".");var s=S.secs[p[0]];s.l.splice(p[1],1);if(!s.l.length)s.l=[nl()];renderSecs();render()}});
-$("addsec").onclick=function(){S.secs.push(ns());renderSecs();render()};
+
+function fitPrev(){var w=document.querySelector(".wrap"),k=window.innerWidth<=900?Math.min(1,(window.innerWidth-24)/794):1;
+ w.style.transform="";w.style.width="";w.style.marginBottom="";w.style.overflow="";
+ if(k<1){var h=w.offsetHeight;w.style.width="794px";w.style.overflow="hidden";w.style.transformOrigin="0 0";w.style.transform="scale("+k+")";w.style.marginBottom=-(w.offsetHeight*(1-k))+"px"}}
+var _render=render;render=function(){_render();fitPrev()};
+$("pv").onclick=function(){var a=document.querySelector(".app");a.classList.toggle("pv");this.textContent=a.classList.contains("pv")?"✏️ Modifier":"👁 Aperçu";fitPrev();render();window.scrollTo(0,0)};
+window.addEventListener("resize",fitPrev);fitPrev();
+$("addsec").onclick=function(){S.secs.forEach(function(x){x.c=true});S.secs.push(ns());renderSecs();render();var t=document.querySelector(".sec:last-child input");if(t)t.focus()};
 function bind(id,key,w){$(id).onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var m=new Image();m.onload=function(){
  var s=Math.min(1,w/m.width),cv=document.createElement("canvas");cv.width=m.width*s;cv.height=m.height*s;var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(m,0,0,cv.width,cv.height);
  S.img[key]=cv.toDataURL("image/jpeg",0.88);saveHead();render()};m.src=r.result};r.readAsDataURL(f)}}
@@ -249,14 +301,14 @@ $("pdf").onclick=async function(){
  msg("Création du PDF…");var host=null;
  try{var fn=(S.type+"-"+$("num").value).replace(/[^\w-]+/g,"_")+".pdf";
   host=document.createElement("div");host.style.cssText="position:fixed;left:0;top:0;width:794px;background:#fff;z-index:-1;pointer-events:none";
-  var c=$("sheet").cloneNode(true);c.removeAttribute("id");c.style.cssText="width:794px;margin:0;box-shadow:none";host.appendChild(c);document.body.appendChild(host);
+  var c=$("sheet").cloneNode(true);c.removeAttribute("id");c.style.width="794px";c.style.margin="0";c.style.boxShadow="none";host.appendChild(c);document.body.appendChild(host);
   var blob=await html2pdf().set({margin:[8,0,8,0],image:{type:"jpeg",quality:0.95},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0,x:0,y:0,width:794,windowWidth:794},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["tr",".sign"]}}).from(c).outputPdf("blob");
   saveDoc();dlFile(fn,blob);msg("PDF prêt : "+fn)}catch(e){msg("Échec de la création du PDF. Essayez « Imprimer ».")}
  finally{if(host&&host.parentNode)host.parentNode.removeChild(host)}};
 $("bk").onclick=async function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(enteteV2|docsV2|catV2|cnt-)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
  try{dlFile("sauvegarde-devis-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(o)],{type:"application/json"}));msg("Sauvegarde enregistrée.")}catch(e){msg("Échec de la sauvegarde.")}};
-$("rs").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);for(var k in o)if(/^(enteteV2|docsV2|catV2|cnt-)/.test(k))store(k,o[k]);CAT=jl("catV2",[]);DOCS=jl("docsV2",[]);init();drawCat();drawHist();msg("Données restaurées.")}catch(e){msg("Fichier non valide.")}};r.readAsText(f)};
-init();drawCat();drawHist();
+$("rs").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);for(var k in o)if(/^(enteteV2|docsV2|catV2|cnt-)/.test(k))store(k,o[k]);CAT=jl("catV2",[]);DOCS=jl("docsV2",[]);init();drawCat();drawHist();if(!$("co").value)ACC["2. Mon en-tête"].open=true;msg("Données restaurées.")}catch(e){msg("Fichier non valide.")}};r.readAsText(f)};
+init();drawCat();drawHist();if(!$("co").value)ACC["2. Mon en-tête"].open=true;
 </script>
 </body>
 </html>
