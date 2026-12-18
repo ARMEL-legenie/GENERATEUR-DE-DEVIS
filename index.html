@@ -99,7 +99,7 @@ details.acc[open]>summary{border-bottom:1px solid var(--line)}
 
 .adm{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;font-family:"Times New Roman",Times,serif;font-weight:700;font-size:12px;line-height:1.4;color:#000;margin-bottom:26px}
 .adm .al{width:54%;text-align:center;white-space:pre-line}
-.adm .ar{width:36%;text-align:center;white-space:pre-line;margin-top:34px}
+.adm .ar{width:36%;text-align:center;white-space:pre-line;margin-top:0}
 .adm .alg{display:block;height:68px;width:auto;margin:6px auto}
 .sheet.simple table.t th{background:#fff;color:#000;border:1px solid #000;text-align:center;font-size:13px}
 .sheet.simple table.t th *{color:#000}
@@ -180,7 +180,7 @@ details.acc[open]>summary{border-bottom:1px solid var(--line)}
  <div class="panel"><h2>Coller une liste</h2><p class="note">Une ligne par article : désignation ; quantité ; prix (séparés par « ; » ou une tabulation, comme dans Excel). On peut aussi écrire : Coude 25 10 300.</p><select id="psec"></select><textarea id="paste" placeholder="Tuyaux PPR 25 ; 6 ; 2000"></textarea><button class="btn alt sm" id="padd" type="button">Ajouter à la section</button></div>
  <div class="panel"><h2>Mon catalogue d’articles</h2><p class="note">Le bouton ★ d’une ligne l’enregistre ici. Ensuite, tapez le début du nom dans « Désignation » : le prix se remplit seul.</p><div class="row"><input id="cname" placeholder="Article"><input id="cprice" type="number" min="0" placeholder="Prix"></div><button class="btn alt sm" id="cadd" type="button" style="margin-top:6px">Ajouter au catalogue</button><div id="clist"></div><datalist id="cat"></datalist></div>
  <div class="panel"><h2>Mes documents</h2><button class="btn alt sm" id="save" type="button">Enregistrer ce document</button><div id="hist"></div></div>
- <div class="panel"><h2>Sauvegarde</h2><p class="note">Enregistrez un fichier avec vos en-têtes, catalogue et documents, à garder sur WhatsApp ou par e-mail. Rechargez-le sur un autre téléphone pour tout retrouver.</p><div class="actions"><button class="btn alt sm" id="bk" type="button">Sauvegarder</button><label class="btn alt sm" style="margin:0">Restaurer<input id="rs" type="file" accept=".json" hidden></label></div></div>
+ <div class="panel"><h2>Sauvegarde</h2><p class="note">Enregistrez un fichier avec vos en-têtes, catalogue et documents, à garder sur WhatsApp ou par e-mail. Rechargez-le sur un autre téléphone pour tout retrouver.</p><div class="actions"><button class="btn alt sm" id="bk" type="button">Sauvegarder</button><label class="btn alt sm" style="margin:0">Restaurer<input id="rs" type="file" hidden></label></div><p class="note" id="rmsg" style="margin-top:8px"></p></div>
  <div class="panel actions" id="bar">
   <button class="btn alt mob" id="pv" type="button">👁 Aperçu</button>
   <button class="btn" id="pdf" type="button">Télécharger le PDF</button>
@@ -207,7 +207,7 @@ function nl(){return{d:"",q:"",p:"",m:""}}
 function ns(){return{t:"",l:[nl()]}}
 var S={type:"DEVIS",ref:"",img:{L:"",R:"",H:"",F:"",C:""},secs:[ns()]};
 var HEAD=["hstyle","aL1","aL2","aR","co","cfont","csize","ccol","cshadow","tag","tcol","cont","kcol","color","pied","dev","sep","lieu","sign","acc"];
-function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function store(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmt(n){return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0\s]/g,$("sep").value)}
@@ -336,8 +336,18 @@ $("pdf").onclick=async function(){
   saveDoc();dlFile(fn,blob);msg("PDF prêt : "+fn)}catch(e){msg("Échec de la création du PDF. Essayez « Imprimer ».")}
  finally{if(host&&host.parentNode)host.parentNode.removeChild(host)}};
 $("bk").onclick=async function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(enteteV2|docsV2|catV2|cnt-)/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
- try{dlFile("sauvegarde-devis-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(o)],{type:"application/json"}));msg("Sauvegarde enregistrée.")}catch(e){msg("Échec de la sauvegarde.")}};
-$("rs").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);for(var k in o)if(/^(enteteV2|docsV2|catV2|cnt-)/.test(k))store(k,o[k]);CAT=jl("catV2",[]);DOCS=jl("docsV2",[]);init();drawCat();drawHist();if(!$("co").value)ACC["2. Mon en-tête"].open=true;msg("Données restaurées.")}catch(e){msg("Fichier non valide.")}};r.readAsText(f)};
+ try{dlFile("sauvegarde-devis-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(o)],{type:"application/json"}));rm("Sauvegarde enregistrée : cherchez le fichier .json dans vos Téléchargements.")}catch(e){rm("Échec de la sauvegarde.")}};
+function rm(t){var e=$("rmsg");if(e)e.textContent=t;msg(t)}
+$("rs").onchange=function(){var inp=this,f=inp.files[0];if(!f)return;var r=new FileReader();
+ r.onerror=function(){rm("Impossible de lire ce fichier.");inp.value=""};
+ r.onload=function(){try{var o=JSON.parse(String(r.result).replace(/^\uFEFF/,"").trim()),n=0,bad=0;
+  for(var k in o)if(/^(enteteV2|docsV2|catV2|cnt-)/.test(k)){if(store(k,o[k]))n++;else bad++}
+  if(!n&&!bad){rm("Ce fichier n’est pas une sauvegarde du Générateur de devis.");inp.value="";return}
+  CAT=jl("catV2",[]);DOCS=jl("docsV2",[]);init();drawCat();drawHist();render();
+  if(!$("co").value&&$("hstyle").value!="adm")ACC["2. Mon en-tête"].open=true;
+  rm(bad?"Restauration incomplète : la mémoire du navigateur est pleine (images trop lourdes).":"Données restaurées : en-tête, "+DOCS.length+" document(s), "+CAT.length+" article(s) du catalogue.")}
+ catch(e){rm("Fichier non valide. Choisissez le fichier de sauvegarde (.json).")}inp.value=""};
+ r.readAsText(f)};
 init();drawCat();drawHist();if(!$("co").value)ACC["2. Mon en-tête"].open=true;
 </script>
 </body>
