@@ -111,6 +111,24 @@ details.acc[open]>summary{border-bottom:1px solid var(--line)}
 .sheet.simple table.t tr.st td:first-child{text-align:left}
 .sheet.simple .obj{text-decoration:underline;font-weight:400;font-size:19px;margin:22px 0 22px}
 .sheet.simple .tot .g{border-top:1px solid #000}
+
+.sheet{font-size:calc(13px*var(--k,1))}
+.sheet .tg{font-size:calc(15px*var(--k,1))}
+.sheet .ct{font-size:calc(13px*var(--k,1))}
+.sheet .obj{font-size:calc(17px*var(--k,1))}
+.sheet.simple .obj{font-size:calc(19px*var(--k,1))}
+.sheet .cond{font-size:calc(12px*var(--k,1))}
+.sheet .sign div{font-size:calc(12.5px*var(--k,1))}
+.sheet .ft{font-size:calc(11px*var(--k,1))}
+.sheet .adm{font-size:calc(12px*var(--k,1))}
+.sheet table.t{font-size:calc(13px*var(--kt,1))}
+.sheet table.t th{font-size:calc(12px*var(--kt,1))}
+.sheet table.t th.sb{font-size:calc(13.5px*var(--kt,1))}
+.sheet.simple table.t th{font-size:calc(13px*var(--kt,1))}
+.sheet .tot{font-size:calc(13px*var(--kt,1))}
+.sheet .tot .g{font-size:calc(16px*var(--kt,1))}
+.btn.wa{display:inline-block;background:#25d366;border-color:#25d366;color:#0b2e17;text-decoration:none;font-weight:700;margin:2px 0 10px}
+.btn.wa:hover{background:#1fbe5a}
 @page{size:A4;margin:0}
 @media print{
  body{background:#fff}.app{display:block;padding:0}.panel,.noprint{display:none!important}
@@ -125,6 +143,7 @@ details.acc[open]>summary{border-bottom:1px solid var(--line)}
  <div class="panel">
   <h1>Devis, pro-forma, factures</h1>
   <p class="sub">Remplissez, contrôlez l’aperçu, puis enregistrez en PDF. Vos informations restent sur cet appareil.</p>
+  <a class="btn wa" id="wa" href="https://wa.me/22896523752?text=Bonjour%2C%20j%E2%80%99utilise%20le%20G%C3%A9n%C3%A9rateur%20de%20devis%20et%20j%E2%80%99ai%20une%20question." target="_blank" rel="noopener">💬 Me contacter sur WhatsApp</a>
   <div class="tabs" id="tabs"><button data-t="DEVIS" class="on">Devis</button><button data-t="PRO-FORMA">Pro-forma</button><button data-t="FACTURE">Facture</button></div>
   <div class="row"><div><label>Numéro</label><input id="num"></div><div><label>Date</label><input id="date" type="date"></div></div>
   <div class="row"><div><label>Lieu</label><input id="lieu" value="Lomé"></div><div><label>Valable / échéance (jours)</label><input id="delai" type="number" min="0" value="0"></div></div>
@@ -165,6 +184,7 @@ details.acc[open]>summary{border-bottom:1px solid var(--line)}
   <div id="secs"></div>
   <button class="btn alt sm" id="addsec" type="button">Ajouter une rubrique</button>
   <div class="row"><div><label>Colonne N°</label><select id="ncol"><option value="0">Non</option><option value="1">Oui</option></select></div><div></div></div>
+  <div class="row"><div><label>Taille du texte du tableau</label><select id="fst"><option value="0.88">Petit</option><option value="1" selected>Normal</option><option value="1.15">Grand</option><option value="1.3">Très grand</option></select></div><div><label>Taille des autres textes</label><select id="fsk"><option value="0.88">Petit</option><option value="1" selected>Normal</option><option value="1.15">Grand</option><option value="1.3">Très grand</option></select></div></div>
   <div class="row"><div><label>Total par section</label><select id="sub"><option value="1">Afficher</option><option value="0">Masquer</option></select></div><div><label>Total général</label><select id="gt"><option value="1">Afficher</option><option value="0">Masquer</option></select></div></div>
   <div class="row"><div><label>Remise (%)</label><input id="rem" type="number" min="0" max="100" value="0"></div><div><label>TVA (%)</label><input id="tva" type="number" min="0" value="0"></div></div>
   <label>Conditions</label><textarea id="cond" placeholder="Acompte de 50 % à la commande…"></textarea>
@@ -242,7 +262,7 @@ function render(){
  var verb=isF?"la présente facture":S.type=="PRO-FORMA"?"la présente facture pro-forma":"le présent devis";
  var gt="";
  if($("gt").value=="1")gt='<div class="tot">'+(rem||+$("tva").value?'<div><span>Sous-total</span><span>'+money(tot)+'</span></div>':'')+(rem?'<div><span>Remise ('+$("rem").value+' %)</span><span>− '+money(rem)+'</span></div>':'')+(+$("tva").value?'<div><span>TVA ('+$("tva").value+' %)</span><span>'+money(tv)+'</span></div>':'')+'<div class="g"><span>Total général</span><span>'+money(ttc)+'</span></div></div><div class="words">Arrêté '+verb+' à la somme de '+words(ttc)+' '+($("dev").value=="FCFA"||$("dev").value=="F"?"francs CFA":$("dev").value)+'.</div>';
- $("sheet").style.setProperty("--c",adm?"#000000":$("color").value);$("sheet").style.setProperty("--tint",adm?"#ffffff":tint($("color").value));
+ $("sheet").style.setProperty("--k",parseFloat($("fsk").value)||1);$("sheet").style.setProperty("--kt",parseFloat($("fst").value)||1);$("sheet").style.setProperty("--c",adm?"#000000":$("color").value);$("sheet").style.setProperty("--tint",adm?"#ffffff":tint($("color").value));
  $("sheet").innerHTML=head()+
  '<div class="line"><div><b>'+S.type+'</b> N° '+esc($("num").value)+(S.ref?'<div>Réf. : '+esc(S.ref)+'</div>':'')+lim+'</div><div>'+esc($("lieu").value)+($("lieu").value&&d?', le ':'')+d+'</div></div>'+
  ($("obj").value?'<div class="obj">'+esc($("obj").value)+'</div>':'')+
@@ -253,11 +273,13 @@ function render(){
  (S.img.F?'<img class="fimg" src="'+S.img.F+'" alt="">':($("pied").value?'<div class="ft">'+esc($("pied").value)+'</div>':''))}
 function secTot(sc){var t=0;sc.l.forEach(function(l){var a=amt(l);if(a!==null)t+=a});return t}
 function renderSecs(){$("secs").innerHTML=S.secs.map(function(s,si){
- var head='<div class="sh"><input data-s="'+si+'" data-k="t" placeholder="Titre de la rubrique (ex. Plomberie)" value="'+esc(s.t)+'"><button type="button" class="btn alt sm" data-tg="'+si+'" aria-label="Replier ou déplier la rubrique">'+(s.c?"▸":"▾")+'</button></div>';
+ var head='<div class="sh"><input data-s="'+si+'" data-k="t" placeholder="Titre de la rubrique (ex. Plomberie)" value="'+esc(s.t)+'"><button type="button" class="btn alt sm" data-up="'+si+'" aria-label="Monter la rubrique"'+(si?'':' disabled')+'>↑</button><button type="button" class="btn alt sm" data-dn="'+si+'" aria-label="Descendre la rubrique"'+(si<S.secs.length-1?'':' disabled')+'>↓</button><button type="button" class="btn alt sm" data-tg="'+si+'" aria-label="Replier ou déplier la rubrique">'+(s.c?"▸":"▾")+'</button></div>';
  if(s.c)return '<div class="sec col">'+head+'<p class="note" data-tg="'+si+'" style="cursor:pointer;margin:6px 0 0">'+s.l.length+' ligne'+(s.l.length>1?"s":"")+' · '+money(secTot(s))+' (toucher pour modifier)</p></div>';
  return '<div class="sec">'+head+
  s.l.map(function(l,i){var a='data-s="'+si+'" data-i="'+i+'" ';return '<div class="item"><input '+a+'data-k="d" list="cat" placeholder="Désignation" value="'+esc(l.d)+'"><input '+a+'data-k="q" type="number" min="0" inputmode="decimal" placeholder="Qté" value="'+esc(l.q)+'"><input '+a+'data-k="p" type="number" min="0" inputmode="decimal" placeholder="Prix" value="'+esc(l.p)+'"><input '+a+'data-k="m" type="number" min="0" inputmode="decimal" placeholder="Montant" value="'+esc(l.m)+'"><button type="button" data-st="'+si+'.'+i+'" title="Ajouter au catalogue" aria-label="Ajouter au catalogue">★</button><button type="button" data-dl="'+si+'.'+i+'" aria-label="Supprimer la ligne">×</button></div>'}).join("")+
- '<div class="actions"><button type="button" class="btn alt sm" data-al="'+si+'">Ajouter une ligne</button>'+(S.secs.length>1?'<button type="button" class="btn alt sm" data-ds="'+si+'">Supprimer la rubrique</button>':'')+'</div></div>'}).join("");fillPsec()}
+ '<div class="actions"><button type="button" class="btn alt sm" data-al="'+si+'">Ajouter une ligne</button>'+'<button type="button" class="btn alt sm" data-pl="'+si+'">'+(s.m?"Moins d’options ▴":"Plus d’options ▾")+'</button></div>'+(s.m?plusMenu(si):'')+'</div>'}).join("");fillPsec()}
+function plusMenu(si){var n=S.secs.length,b=function(a,t){return '<button type="button" class="btn alt sm" data-'+a+'="'+si+'">'+t+'</button>'};
+ return '<div class="actions" style="margin-top:6px">'+b("ib","Insérer une rubrique avant")+b("ia","Insérer une rubrique après")+(si>0?b("mu","Fusionner avec la rubrique du dessus"):"")+(si<n-1?b("md","Fusionner avec la rubrique du dessous"):"")+(n>1?b("ds","Supprimer la rubrique et ses lignes"):"")+'</div><p class="note">Fusionner : les lignes de cette rubrique passent dans l’autre, et celle-ci disparaît.</p>'}
 function pre(){var p={"DEVIS":"D","PRO-FORMA":"PF","FACTURE":"F"}[S.type],y=new Date().getFullYear();$("num").value=p+"-"+y+"-"+String((+(load("cnt-"+p+y)||0))+1).padStart(3,"0")}
 function saveHead(){var o={img:S.img};HEAD.forEach(function(k){o[k]=$(k).value});store("enteteV2",JSON.stringify(o))}
 function init(){var o={};try{o=JSON.parse(load("enteteV2")||"{}")}catch(e){}
@@ -271,6 +293,14 @@ document.addEventListener("input",function(e){var el=e.target,d=el.dataset;
 document.addEventListener("click",function(e){var d=e.target.dataset;
  if(d.x){S.img[d.x]="";saveHead();render();return}
  if(d.tg!==undefined){S.secs[d.tg].c=!S.secs[d.tg].c;renderSecs();return}
+ function swap(i,j){var t=S.secs[i];S.secs[i]=S.secs[j];S.secs[j]=t;renderSecs();render()}
+ function keep(l){var r=l.filter(function(x){return x.d||x.q||x.p||x.m});return r}
+ if(d.up!==undefined){var iu=+d.up;if(iu>0)swap(iu,iu-1);return}
+ if(d.dn!==undefined){var id=+d.dn;if(id<S.secs.length-1)swap(id,id+1);return}
+ if(d.pl!==undefined){S.secs[d.pl].m=!S.secs[d.pl].m;renderSecs();return}
+ if(d.ib!==undefined||d.ia!==undefined){var at=d.ib!==undefined?+d.ib:+d.ia+1;S.secs.forEach(function(x){x.c=true;x.m=false});S.secs.splice(at,0,ns());renderSecs();render();var ti=document.querySelector('#secs input[data-s="'+at+'"][data-k="t"]');if(ti)ti.focus();return}
+ if(d.mu!==undefined){var im1=+d.mu;if(im1>0){var l=keep(S.secs[im1-1].l).concat(keep(S.secs[im1].l));S.secs[im1-1].l=l.length?l:[nl()];S.secs[im1-1].c=false;S.secs.splice(im1,1);renderSecs();render()}return}
+ if(d.md!==undefined){var im2=+d.md;if(im2<S.secs.length-1){var l2=keep(S.secs[im2].l).concat(keep(S.secs[im2+1].l));S.secs[im2+1].l=l2.length?l2:[nl()];S.secs[im2+1].c=false;S.secs.splice(im2,1);renderSecs();render()}return}
  if(d.al!==undefined){S.secs[d.al].l.push(nl());renderSecs();render()}
  if(d.ds!==undefined){S.secs.splice(d.ds,1);renderSecs();render()}
  if(d.dl){var p=d.dl.split(".");var s=S.secs[p[0]];s.l.splice(p[1],1);if(!s.l.length)s.l=[nl()];renderSecs();render()}});
@@ -290,7 +320,7 @@ $("print").onclick=function(){var p={"DEVIS":"D","PRO-FORMA":"PF","FACTURE":"F"}
 $("new").onclick=function(){S.ref="";S.secs=[ns()];["obj","cn","ca","cond"].forEach(function(k){$(k).value=""});$("rem").value=0;pre();renderSecs();render()};
 function tint(h){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return "rgb("+[r,g,b].map(function(v){return Math.round(v*0.08+255*0.92)}).join(",")+")"}
 function jl(k,def){try{return JSON.parse(load(k)||"")||def}catch(e){return def}}
-var DOCF=["ncol","num","date","lieu","delai","obj","cn","ca","cond","rem","tva","sub","gt","sign","acc"];
+var DOCF=["fst","fsk","ncol","num","date","lieu","delai","obj","cn","ca","cond","rem","tva","sub","gt","sign","acc"];
 var CAT=jl("catV2",[]),DOCS=jl("docsV2",[]);
 function msg(t){$("pmsg").textContent=t}
 function saveCat(){store("catV2",JSON.stringify(CAT));drawCat()}
